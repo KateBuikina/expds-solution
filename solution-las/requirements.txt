@@ -1,0 +1,13 @@
+torch
+laspy
+lazrs; platform_system != "Windows"
+rasterio
+shapely
+pyproj
+numpy
+safetensors
+segmentation-models-pytorch
+albumentations
+pyyaml
+tqdm
+scipy

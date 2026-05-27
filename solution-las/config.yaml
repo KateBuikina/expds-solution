@@ -1,0 +1,96 @@
+project:
+  name: "las_segmentation"
+  experiment: "las_la_unet_v1"
+  seed: 42
+
+data:
+  root_dir: "../train-expds-2"
+  filter_keywords: ["La", "Li"]
+  chunk_size: [512, 512]
+  pixel_size_m: 0.5
+  max_raster_pixels: 4000000
+  override_epsg: null
+  val_split: 0.2
+  test_split: 0.0
+  cache_masks: false
+  num_workers: 2
+  pin_memory: true
+  class_field: "class"
+
+classes:
+  names:
+    - background
+    - kurgany_tselye
+    - kurgany_povrezhdennye
+    - gorodishcha
+    - fortifikatsii
+    - arkhitektury
+  num_classes: 6
+  class_weights: [0.002, 100.0, 20.0, 15.0, 300.0, 80.0]
+
+model:
+  architecture: "unet"
+  encoder: "resnet34"
+  pretrained: true
+  in_channels: 4
+
+loss:
+  name: "focal_dice"
+  focal_alpha: 0.25
+  focal_gamma: 2.0
+  dice_weight: 0.7
+  smooth: 1.0
+  focal_weight: 0.5
+
+training:
+  epochs: 50
+  batch_size: 4
+  accumulation_steps: 2
+  fp16: true
+  clip_grad_norm: 1.0
+  optimizer:
+    name: "adamw"
+    lr: 3.0e-4
+    weight_decay: 0.01
+  scheduler:
+    name: "cosine_warmup"
+    warmup_epochs: 5
+    min_lr: 1.0e-6
+
+augmentation:
+  enabled: true
+  train:
+    horizontal_flip: 0.5
+    vertical_flip: 0.5
+    rotate_90: true
+    random_rotate: 0
+    random_brightness_contrast:
+      p: 0.3
+      brightness_limit: 0.15
+      contrast_limit: 0.15
+    gaussian_noise:
+      p: 0.15
+      var_limit: [5, 40]
+
+normalization:
+  mean: null
+  std: null
+
+checkpoints:
+  save_dir: "./checkpoints"
+  save_best: true
+  save_last: true
+  monitor: "val_iou"
+  mode: "max"
+  save_every_n_epochs: 10
+
+logging:
+  log_dir: "./logs"
+  log_file: "training.csv"
+  tensorboard: true
+  log_interval: 10
+  console_level: "INFO"
+
+device:
+  use_cuda: true
+  gpu_id: 0

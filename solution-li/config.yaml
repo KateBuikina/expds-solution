@@ -1,0 +1,119 @@
+project:
+  name: "li_hillshade_segmentation"
+  experiment: "li_4ch_unet_v1"
+  seed: 42
+
+data:
+  root_dir: "../train-expds-2"
+  filter_keywords: ["Li"]
+  chunk_size: [512, 512]
+  random_crop_tries: 12
+  min_fg_pixels: 64
+  weighted_pair_sampling:
+    enabled: false
+    default_boost: 1.0
+    class_boosts:
+      kurgany_tselye: 2.0
+      kurgany_povrezhdennye: 3.0
+      gorodishcha: 0.6
+      fortifikatsii: 1.2
+      arkhitektury: 1.2
+  stable_validation:
+    window_mode: "max_fg"
+    stride: 256
+    max_windows: 128
+  stratified_split:
+    enabled: true
+    min_val_per_class:
+      kurgany_tselye: 2
+      kurgany_povrezhdennye: 2
+  val_split: 0.2
+  test_split: 0.0
+  cache_masks: false
+  num_workers: 0
+  pin_memory: true
+  class_field: "class"
+  pair_all_geojson_in_region: false
+
+classes:
+  names:
+    - background
+    - kurgany_tselye
+    - kurgany_povrezhdennye
+    - gorodishcha
+    - fortifikatsii
+    - arkhitektury
+  num_classes: 6
+  class_weights: [0.15, 8.0, 12.0, 3.0, 8.0, 6.0]
+
+model:
+  architecture: "unet"
+  encoder: "resnet34"
+  pretrained: true
+  in_channels: 4
+
+loss:
+  name: "ce_dice"
+  ce_weight: 0.8
+  dice_weight: 0.6
+  smooth: 1.0
+
+training:
+  epochs: 80
+  batch_size: 2
+  accumulation_steps: 1
+  fp16: true
+  clip_grad_norm: 3.0
+  optimizer:
+    name: "adamw"
+    lr: 1.2e-4
+    weight_decay: 0.005
+  scheduler:
+    name: "cosine_warmup"
+    warmup_epochs: 2
+    min_lr: 5.0e-7
+  target_classes: ["kurgany_tselye", "kurgany_povrezhdennye", "gorodishcha", "fortifikatsii", "arkhitektury"]
+  early_stopping:
+    enabled: true
+    patience: 14
+    min_delta: 0.001
+    smoothing_window: 3
+    use_smoothed_monitor: true
+
+augmentation:
+  enabled: true
+  train:
+    horizontal_flip: 0.5
+    vertical_flip: 0.5
+    rotate_90: true
+    random_rotate: 0
+    random_brightness_contrast:
+      p: 0.25
+      brightness_limit: 0.1
+      contrast_limit: 0.1
+    gaussian_noise:
+      p: 0.08
+      var_limit: [5, 25]
+
+normalization:
+  mean: null
+  std: null
+
+checkpoints:
+  save_dir: "./checkpoints"
+  save_best: true
+  save_last: true
+  monitor: "val_iou_fg"
+  mode: "max"
+  save_every_n_epochs: 10
+
+logging:
+  log_dir: "./logs"
+  log_file: "training.csv"
+  tensorboard: true
+  log_interval: 10
+  console_level: "INFO"
+
+device:
+  use_cuda: true
+  gpu_id: 0

@@ -1,0 +1,48 @@
+data:
+  root_dir: "../train-expds-2"
+
+classes:
+  background: 0
+  object_poly: 1
+  finds_points: 2
+
+training:
+  patch_size: 384
+  patch_overlap: 64
+  patch_stride: 384
+  batch_size: 8
+  gradient_accumulation_steps: 1
+  num_workers: 2
+  epochs: 30
+  max_steps_per_epoch: 100
+  max_val_steps_per_epoch: 40
+  learning_rate: 5.0e-5
+  weight_decay: 1.0e-5
+  early_stopping_patience: 3
+  val_split: 0.2
+  mixed_precision: true    # ✅ обязательно для FP16/BF16
+  grad_clip: 1.0
+  seed: 42
+  torch_compile: false
+
+loss:
+  ce_weight: 1.0
+  dice_weight: 1.0
+  class_weights: null
+
+model:
+  architecture: "unet"
+  in_channels: 1
+  base_features: 32
+  depth: 3
+  dropout: 0.2
+
+rasterization:
+  finds_points_buffer_meters: 5.0
+  all_touched: false
+
+preprocessing:
+  norm_method: "minmax"
+
+augmentations:
+  enabled: true

@@ -1,0 +1,4 @@
+{
+  "image": "sgromovtech/archeology-inference:v1",
+  "entry_point": "python inference/main.py"
+}

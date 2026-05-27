@@ -1,0 +1,30 @@
+num_classes: 3
+data:
+  root_dir: "."
+classes:
+  names:
+    - background
+    - object_poly
+    - finds_points
+model:
+  architecture: "unet"
+  in_channels: 1
+  base_features: 32
+  depth: 3
+  dropout: 0.2
+preprocessing:
+  percentile_clip:
+    low: 1.0
+    high: 99.0
+  gaussian_smoothing:
+    enabled: false
+  zscore: true
+  anomaly_enhancement:
+    enabled: false
+training:
+  patch_size: 384
+  patch_overlap: 64
+  fp16: true
+device:
+  use_cuda: true
+  gpu_id: 0

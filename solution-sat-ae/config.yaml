@@ -1,0 +1,155 @@
+# =============================================================================
+# Archaeological Object Detection - Конфиг для ЭКСТРЕМАЛЬНОГО ДИСБАЛАНСА
+# =============================================================================
+# Оптимизирован для вашего датасета:
+#   background: 98.29% (49M пикселей)
+#   объекты:     1.71% (865k пикселей)
+#   Соотношение: 58:1 (фон:объекты)
+
+project:
+  name: "archaeological_detector"
+  experiment: "unet_spor_extreme_imbalance"
+  seed: 42
+
+# -----------------------------------------------------------------------------
+# Data
+# -----------------------------------------------------------------------------
+data:
+  root_dir: "../train-expds-2"
+  filter_keywords: ["SpOr", "sp_"]
+  chunk_size: [512, 512]
+  random_crop_tries: 40
+  min_fg_pixels: 220
+  num_channels: 4
+  val_split: 0.2
+  test_split: 0.0
+  cache_masks: true
+  pair_all_geojson_in_region: false
+  num_workers: 2
+  pin_memory: true
+
+# -----------------------------------------------------------------------------
+# Классы - КРИТИЧЕСКИ ВАЖНЫЕ ВЕСА!
+# -----------------------------------------------------------------------------
+classes:
+  names:
+    - background
+    - kurgany_tselye
+    - kurgany_povrezhdennye
+    - gorodishcha
+    - fortifikatsii
+    - arkhitektury
+  num_classes: 6
+
+  # Рассчитаны на основе РЕАЛЬНОГО дисбаланса:
+  # background:           98.29% → вес 0.002 (очень низкий!)
+  # kurgany_tselye:        0.13% → вес 100.0 (в 769x больше!)
+  # kurgany_povrezhdennye: 0.58% → вес 20.0
+  # gorodishcha:           0.82% → вес 15.0
+  # fortifikatsii:         0.04% → вес 300.0 (самый редкий!)
+  # arkhitektury:          0.15% → вес 80.0
+  class_weights: [0.03, 8.0, 18.0, 6.0, 10.0, 6.0]
+
+# -----------------------------------------------------------------------------
+# Модель
+# -----------------------------------------------------------------------------
+model:
+  architecture: "unet"
+  encoder: "resnet34"
+  pretrained: true
+  in_channels: 4
+
+# -----------------------------------------------------------------------------
+# Функция потерь - FOCAL LOSS для экстремального дисбаланса
+# -----------------------------------------------------------------------------
+loss:
+  name: "focal_dice"                 # focal_dice | ce_dice
+  focal_alpha: 0.25                  # вес для фокусировки на сложных примерах
+  focal_gamma: 2.0                   # степень фокусировки (2.0 стандарт)
+  dice_weight: 0.7                   # Dice менее чувствителен к дисбалансу
+  smooth: 1.0
+
+# -----------------------------------------------------------------------------
+# Обучение
+# -----------------------------------------------------------------------------
+training:
+  epochs: 80
+  batch_size: 6
+  accumulation_steps: 1
+  fp16: true
+  clip_grad_norm: 2.0
+
+  optimizer:
+    name: "adamw"
+    lr: 0.00012
+    weight_decay: 0.008
+
+  scheduler:
+    name: "cosine"
+    warmup_epochs: 3
+    min_lr: 1.0e-7
+
+# -----------------------------------------------------------------------------
+# Аугментации - УСИЛЕННЫЕ для малого датасета
+# -----------------------------------------------------------------------------
+augmentation:
+  enabled: true
+  train:
+    horizontal_flip: 0.5
+    vertical_flip: 0.5
+    rotate_90: true
+    random_rotate: 10
+    random_brightness_contrast:
+      brightness_limit: 0.2
+      contrast_limit: 0.2
+      p: 0.35
+    gaussian_noise:
+      var_limit: [5, 40]
+      p: 0.12
+    elastic_transform:
+      alpha: 80
+      sigma: 6
+      p: 0.03
+    # Добавить если есть albumentations >= 1.3:
+    # random_scale:
+    #   scale_limit: 0.2
+    #   p: 0.3
+  val:
+    pass: true
+
+# -----------------------------------------------------------------------------
+# Нормализация
+# -----------------------------------------------------------------------------
+normalization:
+  mean: null
+  std: null
+
+# -----------------------------------------------------------------------------
+# Чекпоинты
+# -----------------------------------------------------------------------------
+checkpoints:
+  save_dir: "./checkpoints"
+  save_best: true
+  monitor: "val_dice"               # Dice лучше для дисбаланса
+  mode: "max"
+  save_last: true
+  save_every_n_epochs: 20
+
+# -----------------------------------------------------------------------------
+# Логирование
+# -----------------------------------------------------------------------------
+logging:
+  log_dir: "./logs"
+  log_file: "training_extreme_imbalance.csv"
+  console_level: "INFO"
+  tensorboard: true
+  tensorboard_dir: "./runs"
+  log_interval: 5
+
+# -----------------------------------------------------------------------------
+# Устройство
+# -----------------------------------------------------------------------------
+device:
+  use_cuda: true
+  gpu_id: 0
+  cudnn_benchmark: true

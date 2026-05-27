@@ -1,0 +1,17 @@
+# Лицензии: PyTorch/BSD-style, segmentation-models-pytorch/MIT, rasterio/BSD, opencv-python/Apache-2.0,
+# shapely/BSD, PyYAML/MIT, pydantic/MIT, numpy/BSD, safetensors/Apache-2.0.
+# Обучение на GPU: pip из https://pytorch.org (CUDA).
+# Опционально SegFormer: pip install transformers
+numpy>=2.1.0,<3
+opencv-python>=4.9.0.80
+pydantic>=2.6.4,<3
+pyyaml>=6.0.1
+rasterio>=1.3.9
+safetensors>=0.4.3
+segmentation-models-pytorch>=0.3.3
+shapely>=2.0.3,<3
+scipy>=1.13.0
+scikit-image>=0.22.0
+torch>=2.5.0
+torchvision>=0.20.0
+tqdm>=4.66.0

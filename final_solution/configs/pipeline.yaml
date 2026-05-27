@@ -1,0 +1,52 @@
+chunk_size: 512
+batch_size: 4
+overlap_pixels: 64
+classifier_weights: "models/classifier_mobilenet_v3_small.pt"
+classifier_arch: "shufflenet_v2_x0_5"
+overlap_ratio_orto: 0.10
+las_max_grid_cells: 10000000
+las_resample_soft_cap_m: 2.0
+use_classifier: true
+classifier_timeout_sec: 2
+thresholds:
+  rule_confidence_min: 0.75
+  classifier_timeout_sec: 2.0
+
+inference:
+  confidence_min: 0.30
+  per_class_confidence_min: [0.30, 0.30, 0.34, 0.22, 0.20]
+  confidence_min_sat: 0.38
+  per_class_confidence_min_sat: [0.34, 0.38, 0.48, 0.50, 0.50]
+  min_area_m2_sat: 40.0
+  confidence_min_las: 0.42
+  per_class_confidence_min_las: [0.38, 0.42, 0.52, 0.54, 0.54]
+  min_area_m2_las: 55.0
+  confidence_min_li: 0.36
+  per_class_confidence_min_li: [0.32, 0.34, 0.45, 0.54, 0.54]
+  min_area_m2_li: 40.0
+  li_vector_open_iterations: 1
+  mask_vector_tile_overlap_li: null
+  scene_export_src_epsg: null
+  li_export_src_epsg: null
+  min_area_m2: 18.0
+  vectorize_as_polylines: false
+  min_polyline_length_m: null
+
+paths:
+  orto_calibration: "models/orto_calibration.json"
+
+dispatch_table:
+  magnetics: "models/magnetics_net.safetensors"
+  lidar_la: "models/las_cloud_net.safetensors"
+  lidar_li: "models/li_hillshade_net.safetensors"
+  sat_aerial: "models/sat_ae_net.safetensors"
+  orthophoto: "models/orto_photo_net.safetensors"
+  noise: null
+  unknown: null
+
+config_paths:
+  magnetics: "configs/mag.yaml"
+  lidar_la: "configs/las.yaml"
+  lidar_li: "configs/li.yaml"
+  sat_aerial: "configs/sat.yaml"
+  orthophoto: "configs/orto.yaml"
